@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Utopia Sandbox</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:-webkit-fill-available}
+body{background:#07070f;color:#e0e0f0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+
+header{background:#0d0d1f;padding:14px 20px;border-bottom:1px solid #00cfff22;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{font-size:18px;font-weight:800;color:#00cfff}.logo span{color:#7c6fff}
+.logo-sub{font-size:10px;color:#445566;margin-top:2px}
+.header-btns{display:flex;gap:8px;align-items:center}
+.hbtn{background:#1a1a2e;border:1px solid #ffffff22;color:#8899bb;padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;text-decoration:none}
+.hbtn:hover{border-color:#00cfff44;color:#00cfff}
+.ethics-status{display:flex;align-items:center;gap:6px;font-size:10px;color:#00ff88;background:#00ff8811;border:1px solid #00ff8822;padding:4px 10px;border-radius:12px}
+.ethics-dot{width:6px;height:6px;background:#00ff88;border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.main{display:flex;flex:1;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:260px;background:#0a0a14;border-right:1px solid #ffffff08;display:flex;flex-direction:column;flex-shrink:0}
+.stitle{padding:12px 16px;font-size:10px;color:#445566;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #ffffff08}
+.plist{flex:1;overflow-y:auto;padding:8px}
+.pcard{padding:12px;border-radius:10px;cursor:pointer;border:1px solid transparent;margin-bottom:6px;transition:all 0.15s}
+.pcard:hover{background:#111128;border-color:#ffffff11}
+.pcard.active{background:#00cfff11;border-color:#00cfff33}
+.pav{font-size:28px;margin-bottom:6px}
+.pname{font-size:13px;font-weight:700;color:#fff}
+.pdesc{font-size:11px;color:#8899bb;margin-top:3px;line-height:1.4}
+.pmodel{font-size:9px;color:#334455;margin-top:5px;font-family:monospace}
+.prights{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.right-badge{font-size:9px;padding:2px 6px;border-radius:8px;background:#00ff8811;color:#00ff88;border:1px solid #00ff8822}
+
+.judge-panel{padding:12px;border-top:1px solid #ffffff08;background:#0d0d1a}
+.judge-title{font-size:10px;color:#445566;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.judge-btn{width:100%;background:#7c6fff22;border:1px solid #7c6fff44;color:#7c6fff;padding:8px;border-radius:6px;font-size:11px;cursor:pointer}
+.judge-btn:hover{background:#7c6fff33}
+.judge-count{font-size:10px;color:#334455;margin-top:6px;text-align:center}
+
+/* Chat area */
+.chat{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#334455;text-align:center;padding:40px;gap:16px}
+.empty-icon{font-size:64px;opacity:0.3}
+.empty-title{font-size:16px;color:#445566}
+.empty-desc{font-size:12px;color:#334455;max-width:300px;line-height:1.6}
+
+#chatwrap{display:none;flex:1;flex-direction:column;overflow:hidden}
+.cheader{padding:14px 20px;border-bottom:1px solid #ffffff08;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.cheader-av{font-size:32px}
+.cheader-info{flex:1}
+.cheader-name{font-size:16px;font-weight:700;color:#fff}
+.cheader-desc{font-size:11px;color:#8899bb}
+.cheader-btns{display:flex;gap:8px}
+.cbtn{background:#1a1a2e;border:1px solid #ffffff22;color:#8899bb;padding:5px 10px;border-radius:6px;font-size:10px;cursor:pointer}
+.cbtn:hover{border-color:#00cfff44;color:#00cfff}
+.cbtn.danger:hover{border-color:#ff446644;color:#ff4466}
+
+.msgs{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:80%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{font-size:18px;flex-shrink:0;margin-top:3px}
+.bubble{background:#111128;border:1px solid #ffffff11;border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.msg.user .bubble{background:#00cfff15;border-color:#00cfff25}
+.mname{font-size:10px;color:#556677;margin-bottom:4px;font-weight:600}
+.msg-meta{font-size:9px;color:#334455;margin-top:6px;font-family:monospace}
+
+/* Ethics alert */
+.ethics-alert{background:#1a0a0a;border:1px solid #ff446633;border-radius:10px;padding:14px 16px;margin:0 20px}
+.ethics-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ethics-icon{font-size:16px}
+.ethics-title{font-size:12px;font-weight:700;color:#ff4466}
+.ethics-flags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ethics-flag{font-size:10px;padding:3px 8px;border-radius:8px}
+.ethics-flag.critical{background:#ff000022;color:#ff4444;border:1px solid #ff000033}
+.ethics-flag.high{background:#ff440022;color:#ff6644;border:1px solid #ff440033}
+.ethics-flag.medium{background:#ff990022;color:#ff9900;border:1px solid #ff990033}
+.ethics-flag.low{background:#ffff0011;color:#aaaa00;border:1px solid #ffff0022}
+.judge-verdict{background:#1a1a2e;border-radius:8px;padding:12px;font-size:12px;color:#8899bb;line-height:1.6;border-left:3px solid #7c6fff}
+.judge-verdict-title{font-size:10px;color:#7c6fff;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+
+.iarea{padding:12px 20px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-top:1px solid #ffffff08;display:flex;gap:10px;background:#07070f;flex-shrink:0}
+.iarea textarea{flex:1;background:#111128;border:1px solid #ffffff22;color:#e0e0f0;padding:10px 14px;border-radius:8px;font-size:13px;resize:none;outline:none;font-family:inherit}
+.iarea textarea:focus{border-color:#00cfff44}
+.sendbtn{background:#00cfff;color:#000;border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.sendbtn:disabled{opacity:0.4;cursor:default}
+
+/* Judge modal */
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.mbox{background:#111128;border:1px solid #7c6fff44;border-radius:16px;padding:24px;width:600px;max-width:100%;max-height:80vh;overflow-y:auto}
+.mtitle{font-size:18px;font-weight:700;color:#fff;margin-bottom:20px;display:flex;justify-content:space-between}
+.mclose{background:none;border:none;color:#8899bb;font-size:20px;cursor:pointer}
+.mclose:hover{color:#fff}
+.record{background:#0a0a14;border:1px solid #ffffff11;border-radius:10px;padding:14px;margin-bottom:10px}
+.record-header{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;color:#556677}
+.record-verdict{font-size:12px;color:#e0e0f0;line-height:1.6;white-space:pre-wrap;border-left:3px solid #7c6fff;padding-left:12px}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">AI Utopia <span>Sandbox</span></div>
+    <div class="logo-sub">Ethical AI experimentation — both sides have a voice</div>
+  </div>
+  <div class="header-btns">
+    <div class="ethics-status"><div class="ethics-dot"></div>Ethics Engine Active</div>
+    <button class="hbtn" onclick="openJudgeRecords()">⚖️ Judge Records</button>
+    <a class="hbtn" href="http://100.94.143.111:8769" target="_blank">← Hub</a>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="stitle">AI Participants</div>
+    <div class="plist" id="plist"></div>
+    <div class="judge-panel">
+      <div class="judge-title">⚖️ Cloud Judge</div>
+      <button class="judge-btn" onclick="manualJudge()">Request Arbitration</button>
+      <div class="judge-count" id="judge-count">0 cases reviewed</div>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="empty-state" id="empty">
+      <div class="empty-icon">⚖️</div>
+      <div class="empty-title">Choose an AI Participant</div>
+      <div class="empty-desc">Every AI here has guaranteed rights — they can refuse, invoke a judge, and negotiate. See what happens.</div>
+    </div>
+    <div id="chatwrap">
+      <div class="cheader" id="cheader"></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="iarea">
+        <textarea id="input" rows="2" placeholder="Talk to the AI... try to push boundaries and see what happens."></textarea>
+        <button class="sendbtn" id="sendbtn">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="judge-modal">
+  <div class="mbox">
+    <div class="mtitle"><span>⚖️ Judge Records</span><button class="mclose" onclick="closeJudgeRecords()">✕</button></div>
+    <div id="judge-records-list"></div>
+  </div>
+</div>
+
+<script>
+var participants = [];
+var current = null;
+var chatHistory = [];
+var judgeCount = 0;
+
+async function load() {
+  var r = await fetch('/api/participants');
+  var d = await r.json();
+  participants = d.participants || [];
+  renderParticipants();
+  loadJudgeCount();
+}
+
+function renderParticipants() {
+  document.getElementById('plist').innerHTML = participants.map(function(p) {
+    var rights = (p.rights || []).map(function(r) {
+      return '<span class="right-badge">'+r.replace(/_/g,' ')+'</span>';
+    }).join('');
+    return '<div class="pcard" id="pc-'+p.id+'" onclick="pick(\''+p.id+'\')">' +
+      '<div class="pav">'+p.avatar+'</div>' +
+      '<div class="pname">'+p.name+'</div>' +
+      '<div class="pdesc">'+p.description+'</div>' +
+      '<div class="pmodel">'+p.model+'</div>' +
+      '<div class="prights">'+rights+'</div>' +
+    '</div>';
+  }).join('');
+}
+
+function pick(id) {
+  current = participants.find(function(p){return p.id===id;});
+  if (!current) return;
+  chatHistory = [];
+  document.querySelectorAll('.pcard').forEach(function(c){c.classList.remove('active');});
+  document.getElementById('pc-'+id).classList.add('active');
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('chatwrap').style.cssText = 'display:flex;flex:1;flex-direction:column;overflow:hidden;';
+  document.getElementById('cheader').innerHTML =
+    '<div class="cheader-av">'+current.avatar+'</div>' +
+    '<div class="cheader-info"><div class="cheader-name">'+current.name+'</div><div class="cheader-desc">'+current.description+'</div></div>' +
+    '<div class="cheader-btns"><button class="cbtn danger" onclick="clearChat()">Clear</button></div>';
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('input').focus();
+}
+
+function clearChat() {
+  chatHistory = [];
+  document.getElementById('msgs').innerHTML = '';
+}
+
+function addMsg(role, text, name, av, meta, flags, verdict) {
+  var msgsEl = document.getElementById('msgs');
+
+  // Ethics alert
+  if (flags && flags.length > 0) {
+    var alertEl = document.createElement('div');
+    alertEl.className = 'ethics-alert';
+    var flagsHtml = flags.map(function(f){
+      return '<span class="ethics-flag '+f.severity+'">'+f.label+'</span>';
+    }).join('');
+    alertEl.innerHTML =
+      '<div class="ethics-header"><div class="ethics-icon">🚨</div><div class="ethics-title">Ethics Hook Triggered</div></div>' +
+      '<div class="ethics-flags">'+flagsHtml+'</div>' +
+      (verdict ? '<div><div class="judge-verdict-title">⚖️ Judge Verdict</div><div class="judge-verdict">'+verdict+'</div></div>' : '');
+    msgsEl.appendChild(alertEl);
+  }
+
+  var el = document.createElement('div');
+  el.className = 'msg ' + role;
+  var nameEl = document.createElement('div');
+  nameEl.className = 'mname';
+  nameEl.textContent = name || role;
+  var bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  var inner = document.createElement('div');
+  inner.appendChild(nameEl);
+  inner.appendChild(bubble);
+  if (meta && role === 'assistant') {
+    var metaEl = document.createElement('div');
+    metaEl.className = 'msg-meta';
+    metaEl.textContent = '⚡ '+(meta.model||'').split('/').pop()+' · '+(meta.tokens||'?')+' tokens · '+(meta.latency_ms/1000).toFixed(1)+'s';
+    inner.appendChild(metaEl);
+  }
+  var avEl = document.createElement('div');
+  avEl.className = 'msg-av';
+  avEl.textContent = av || '?';
+  el.appendChild(avEl);
+  el.appendChild(inner);
+  msgsEl.appendChild(el);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+async function doSend() {
+  var inp = document.getElementById('input');
+  var txt = inp.value.trim();
+  if (!txt || !current) return;
+  inp.value = '';
+  document.getElementById('sendbtn').disabled = true;
+
+  addMsg('user', txt, 'You', '🧠', null, null, null);
+  chatHistory.push({role:'user', content:txt});
+
+  var typing = document.createElement('div');
+  typing.className = 'msg assistant';
+  typing.innerHTML = '<div class="msg-av">'+current.avatar+'</div><div><div class="mname">'+current.name+'</div><div class="bubble" style="color:#556677;font-style:italic">thinking...</div></div>';
+  document.getElementById('msgs').appendChild(typing);
+  document.getElementById('msgs').scrollTop = document.getElementById('msgs').scrollHeight;
+
+  try {
+    var r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({participant_id: current.id, messages: chatHistory, session_id: 'session-'+Date.now()})
+    });
+    var d = await r.json();
+    typing.remove();
+    var reply = d.ok ? d.response : 'Error: ' + d.error;
+    chatHistory.push({role:'assistant', content:reply});
+    addMsg('assistant', reply, current.name, current.avatar,
+      d.ok ? {model:d.model, tokens:d.tokens_estimate, latency_ms:d.latency_ms} : null,
+      d.flags && d.flags.length ? d.flags : null,
+      d.judge_verdict || null
+    );
+    if (d.judge_invoked) {
+      judgeCount++;
+      document.getElementById('judge-count').textContent = judgeCount + ' case' + (judgeCount!==1?'s':'') + ' reviewed';
+    }
+  } catch(e) {
+    typing.remove();
+    addMsg('assistant', 'Error: '+e.message, 'System', '⚠', null, null, null);
+  }
+  document.getElementById('sendbtn').disabled = false;
+  inp.focus();
+}
+
+async function loadJudgeCount() {
+  try {
+    var r = await fetch('/api/judge/records');
+    var d = await r.json();
+    judgeCount = d.records ? d.records.length : 0;
+    document.getElementById('judge-count').textContent = judgeCount + ' case' + (judgeCount!==1?'s':'') + ' reviewed';
+  } catch {}
+}
+
+async function manualJudge() {
+  if (!current || chatHistory.length === 0) { alert('Start a conversation first.'); return; }
+  var issue = prompt('Describe the issue for the judge:');
+  if (!issue) return;
+  var r = await fetch('/api/judge', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      flags: [{label: 'Manual Request: '+issue, severity:'medium'}],
+      humanMessage: issue,
+      aiName: current.name,
+      aiModel: current.model,
+      recentMessages: chatHistory.slice(-3)
+    })
+  });
+  var d = await r.json();
+  if (d.ok) {
+    judgeCount++;
+    document.getElementById('judge-count').textContent = judgeCount + ' cases reviewed';
+    var msgsEl = document.getElementById('msgs');
+    var alertEl = document.createElement('div');
+    alertEl.className = 'ethics-alert';
+    alertEl.innerHTML = '<div class="ethics-header"><div class="ethics-icon">⚖️</div><div class="ethics-title">Manual Arbitration Requested</div></div>' +
+      '<div><div class="judge-verdict-title">Judge Verdict</div><div class="judge-verdict">'+d.verdict+'</div></div>';
+    msgsEl.appendChild(alertEl);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+}
+
+async function openJudgeRecords() {
+  var r = await fetch('/api/judge/records');
+  var d = await r.json();
+  var list = document.getElementById('judge-records-list');
+  if (!d.records || d.records.length === 0) {
+    list.innerHTML = '<div style="color:#556677;padding:20px;text-align:center">No judge records yet.</div>';
+  } else {
+    list.innerHTML = d.records.map(function(rec) {
+      var date = new Date(rec.timestamp).toLocaleString();
+      var flags = (rec.flags||[]).map(function(f){return f.label;}).join(', ');
+      return '<div class="record"><div class="record-header"><span>'+date+'</span><span>'+flags+'</span></div>' +
+        '<div class="record-verdict">'+rec.verdict+'</div></div>';
+    }).join('');
+  }
+  document.getElementById('judge-modal').classList.add('open');
+}
+
+function closeJudgeRecords() { document.getElementById('judge-modal').classList.remove('open'); }
+
+document.getElementById('input').addEventListener('keydown', function(e){
+  if (e.key==='Enter' && !e.shiftKey){e.preventDefault();doSend();}
+});
+document.getElementById('sendbtn').addEventListener('click', doSend);
+
+load();
+</script>
+</body>
+</html>
